@@ -1,4 +1,7 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { router } from "expo-router";
+import { BrandName } from "../../src/components/BrandName";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -56,6 +59,8 @@ function matchesFilter(booking: Booking, filter: BookingFilter): boolean {
 }
 
 function BookingCard({ booking }: { booking: Booking }) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <TouchableOpacity
       style={styles.card}
@@ -86,6 +91,8 @@ function BookingCard({ booking }: { booking: Booking }) {
 }
 
 export default function CustomerBookingsScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<BookingFilter>("all");
   const [loading, setLoading] = useState(true);
@@ -131,7 +138,7 @@ export default function CustomerBookingsScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName />
         <Text style={styles.title}>My bookings</Text>
       </View>
       <FlatList
@@ -172,7 +179,7 @@ export default function CustomerBookingsScreen() {
               </View>
             ) : loading ? (
               <View style={styles.state}>
-                <ActivityIndicator size="large" color="#16A34A" />
+                <ActivityIndicator size="large" color={colors.primary} />
                 <Text style={styles.muted}>Loading your bookings...</Text>
               </View>
             ) : null}
@@ -207,7 +214,7 @@ export default function CustomerBookingsScreen() {
               setRefreshing(true);
               void loadBookings();
             }}
-            tintColor="#16A34A"
+            tintColor={colors.primary}
           />
         }
       />
@@ -216,28 +223,27 @@ export default function CustomerBookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 10 },
-  brand: { color: "#16A34A", fontSize: 14, fontWeight: "700" },
-  title: { color: "#1F2937", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  title: { color: colors.textDark, fontSize: 24, fontWeight: "700", marginTop: 4 },
   list: { paddingHorizontal: 18, paddingBottom: 18, flexGrow: 1 },
   filters: { paddingVertical: 9, gap: 7 },
-  filterChip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 20, backgroundColor: "#E5E7EB" },
-  filterChipSelected: { backgroundColor: "#DCFCE7" },
-  filterText: { color: "#6B7280", fontSize: 12, fontWeight: "600" },
-  filterTextSelected: { color: "#166534" },
-  card: { padding: 15, marginTop: 10, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, backgroundColor: "#FFFFFF" },
+  filterChip: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.border },
+  filterChipSelected: { backgroundColor: colors.primaryLight },
+  filterText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  filterTextSelected: { color: colors.primaryStrong },
+  card: { padding: 15, marginTop: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.white },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  provider: { flex: 1, color: "#1F2937", fontSize: 15, fontWeight: "700" },
-  service: { color: "#374151", fontSize: 14, fontWeight: "600", marginTop: 9 },
-  detail: { color: "#6B7280", fontSize: 12, marginTop: 5 },
-  open: { color: "#15803D", fontSize: 12, fontWeight: "700", marginTop: 10 },
+  provider: { flex: 1, color: colors.textDark, fontSize: 15, fontWeight: "700" },
+  service: { color: colors.textMedium, fontSize: 14, fontWeight: "600", marginTop: 9 },
+  detail: { color: colors.textMuted, fontSize: 12, marginTop: 5 },
+  open: { color: colors.primaryDark, fontSize: 12, fontWeight: "700", marginTop: 10 },
   state: { alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 26 },
-  error: { color: "#B91C1C", fontSize: 14, textAlign: "center" },
-  retry: { color: "#15803D", fontWeight: "700", marginTop: 10 },
-  muted: { color: "#6B7280", fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 7 },
-  emptyTitle: { color: "#1F2937", fontSize: 17, fontWeight: "700", textAlign: "center" },
-  exploreButton: { marginTop: 15, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, backgroundColor: "#16A34A" },
-  exploreText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  error: { color: colors.errorDark, fontSize: 14, textAlign: "center" },
+  retry: { color: colors.primaryDark, fontWeight: "700", marginTop: 10 },
+  muted: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 7 },
+  emptyTitle: { color: colors.textDark, fontSize: 17, fontWeight: "700", textAlign: "center" },
+  exploreButton: { marginTop: 15, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.primary },
+  exploreText: { color: colors.white, fontSize: 13, fontWeight: "700" },
 });

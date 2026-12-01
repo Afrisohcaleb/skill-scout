@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -16,8 +18,11 @@ import {
 } from "../../src/services/bookings";
 import type { BookingNotification } from "../../src/services/bookings";
 import { supabase } from "../../src/services/supabase";
+import { BrandName } from "../../src/components/BrandName";
 
 export default function BookingNotificationsScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [notifications, setNotifications] = useState<BookingNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -74,7 +79,7 @@ export default function BookingNotificationsScreen() {
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={styles.back}>‹  Back</Text>
         </TouchableOpacity>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName />
         <Text style={styles.title}>Notifications</Text>
       </View>
       {errorMessage ? (
@@ -86,7 +91,7 @@ export default function BookingNotificationsScreen() {
         </View>
       ) : loading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="large" color="#16A34A" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.muted}>Loading notifications...</Text>
         </View>
       ) : (
@@ -101,7 +106,7 @@ export default function BookingNotificationsScreen() {
                 setRefreshing(true);
                 void loadNotifications();
               }}
-              tintColor="#16A34A"
+              tintColor={colors.primary}
             />
           }
           renderItem={({ item }) => (
@@ -130,19 +135,18 @@ export default function BookingNotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
-  back: { color: "#15803D", fontSize: 13, fontWeight: "700", marginBottom: 13 },
-  brand: { color: "#16A34A", fontSize: 14, fontWeight: "700" },
-  title: { color: "#1F2937", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  back: { color: colors.primaryDark, fontSize: 13, fontWeight: "700", marginBottom: 13 },
+  title: { color: colors.textDark, fontSize: 24, fontWeight: "700", marginTop: 4 },
   list: { padding: 18, flexGrow: 1 },
-  card: { padding: 15, marginBottom: 10, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 13, backgroundColor: "#FFFFFF" },
-  unread: { borderColor: "#86EFAC", backgroundColor: "#F0FDF4" },
-  message: { color: "#1F2937", fontSize: 14, lineHeight: 20 },
-  muted: { color: "#6B7280", fontSize: 12, marginTop: 6, lineHeight: 18 },
+  card: { padding: 15, marginBottom: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: colors.white },
+  unread: { borderColor: colors.selectedBorder, backgroundColor: colors.primaryTint },
+  message: { color: colors.textDark, fontSize: 14, lineHeight: 20 },
+  muted: { color: colors.textMuted, fontSize: 12, marginTop: 6, lineHeight: 18 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", padding: 26 },
-  error: { color: "#B91C1C", fontSize: 14, textAlign: "center" },
-  retry: { color: "#15803D", fontWeight: "700", marginTop: 10 },
-  emptyTitle: { color: "#1F2937", fontSize: 17, fontWeight: "700" },
+  error: { color: colors.errorDark, fontSize: 14, textAlign: "center" },
+  retry: { color: colors.primaryDark, fontWeight: "700", marginTop: 10 },
+  emptyTitle: { color: colors.textDark, fontSize: 17, fontWeight: "700" },
 });

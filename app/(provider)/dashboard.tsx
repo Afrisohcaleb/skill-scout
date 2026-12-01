@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
@@ -9,6 +11,8 @@ import {
 import { supabase } from "../../src/services/supabase";
 
 export default function ProviderDashboard() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [message, setMessage] = useState("Checking provider access...");
   const [loading, setLoading] = useState(true);
 
@@ -58,7 +62,7 @@ export default function ProviderDashboard() {
 
   return (
     <View style={styles.container}>
-      {loading ? <ActivityIndicator color="#16A34A" /> : null}
+      {loading ? <ActivityIndicator color={colors.primary} /> : null}
       <Text style={styles.message}>{message}</Text>
       {!loading ? (
         <TouchableOpacity
@@ -72,21 +76,21 @@ export default function ProviderDashboard() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 28,
     justifyContent: "center",
     alignItems: "center",
     gap: 18,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: colors.background,
   },
-  message: { color: "#1F2937", fontSize: 16, lineHeight: 24, textAlign: "center" },
+  message: { color: colors.textDark, fontSize: 16, lineHeight: 24, textAlign: "center" },
   button: {
     paddingHorizontal: 20,
     paddingVertical: 13,
     borderRadius: 12,
-    backgroundColor: "#16A34A",
+    backgroundColor: colors.primary,
   },
-  buttonText: { color: "#FFFFFF", fontWeight: "700" },
+  buttonText: { color: colors.white, fontWeight: "700" },
 });

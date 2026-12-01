@@ -1,5 +1,10 @@
 import { Stack } from "expo-router";
+import { AppThemeProvider } from "../src/theme/AppTheme";
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AppThemeProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AppThemeProvider>
+  );
 }

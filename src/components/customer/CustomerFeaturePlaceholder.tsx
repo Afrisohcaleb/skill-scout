@@ -1,7 +1,10 @@
+import { useAppTheme } from "../../theme/AppTheme";
+import type { AppColors } from "../../theme/AppTheme";
 import { router } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CustomerBottomNav } from "./CustomerBottomNav";
 import type { CustomerTab } from "./CustomerBottomNav";
+import { BrandName } from "../BrandName";
 
 interface CustomerFeaturePlaceholderProps {
   title: string;
@@ -12,10 +15,12 @@ export function CustomerFeaturePlaceholder({
   title,
   active,
 }: CustomerFeaturePlaceholderProps) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.screen}>
       <View style={styles.content}>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName size="large" style={styles.brandLogo} />
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.message}>
           This section is not available yet. You can continue exploring
@@ -33,18 +38,18 @@ export function CustomerFeaturePlaceholder({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: {
     flex: 1,
     padding: 28,
     alignItems: "center",
     justifyContent: "center",
   },
-  brand: { color: "#16A34A", fontSize: 18, fontWeight: "700", marginBottom: 26 },
-  title: { color: "#1F2937", fontSize: 25, fontWeight: "700" },
+  brandLogo: { marginBottom: 26 },
+  title: { color: colors.textDark, fontSize: 25, fontWeight: "700" },
   message: {
-    color: "#6B7280",
+    color: colors.textMuted,
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",
@@ -55,7 +60,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 13,
     borderRadius: 12,
-    backgroundColor: "#16A34A",
+    backgroundColor: colors.primary,
   },
-  buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  buttonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
 });

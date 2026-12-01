@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../../../src/theme/AppTheme";
+import type { AppColors } from "../../../../src/theme/AppTheme";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -21,10 +23,13 @@ import type {
   BookingDetails,
 } from "../../../../src/services/bookings";
 import { supabase } from "../../../../src/services/supabase";
+import { BrandName } from "../../../../src/components/BrandName";
 
 type BookingAction = "accept" | "reject" | "start" | "complete" | "cancel";
 
 export default function BookingDetailsScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [userId, setUserId] = useState("");
@@ -132,7 +137,7 @@ export default function BookingDetailsScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#16A34A" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -155,7 +160,7 @@ export default function BookingDetailsScreen() {
         <TouchableOpacity style={styles.back} onPress={() => router.back()}>
           <Text style={styles.backText}>‹  Back</Text>
         </TouchableOpacity>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName />
         <View style={styles.titleRow}>
           <Text style={styles.title}>Booking details</Text>
           <BookingStatusBadge status={booking.status} />
@@ -259,7 +264,7 @@ export default function BookingDetailsScreen() {
             disabled={updating}
           >
             {updating ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.primaryText}>{label}</Text>
             )}
@@ -311,6 +316,8 @@ export default function BookingDetailsScreen() {
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -319,37 +326,36 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 35 },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: "#F9FAFB" },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: colors.background },
   back: { marginBottom: 13 },
-  backText: { color: "#15803D", fontSize: 14, fontWeight: "700" },
-  brand: { color: "#16A34A", fontSize: 14, fontWeight: "700" },
+  backText: { color: colors.primaryDark, fontSize: 14, fontWeight: "700" },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
-  title: { color: "#1F2937", fontSize: 23, fontWeight: "700" },
-  reference: { color: "#6B7280", fontSize: 12, marginTop: 4, marginBottom: 12 },
-  card: { padding: 15, marginBottom: 11, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 13, backgroundColor: "#FFFFFF" },
-  sectionTitle: { color: "#1F2937", fontSize: 15, fontWeight: "700", marginBottom: 8 },
-  detailRow: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
-  detailLabel: { color: "#6B7280", fontSize: 11, fontWeight: "600" },
-  detailValue: { color: "#1F2937", fontSize: 13, lineHeight: 19, marginTop: 2 },
+  title: { color: colors.textDark, fontSize: 23, fontWeight: "700" },
+  reference: { color: colors.textMuted, fontSize: 12, marginTop: 4, marginBottom: 12 },
+  card: { padding: 15, marginBottom: 11, borderWidth: 1, borderColor: colors.border, borderRadius: 13, backgroundColor: colors.white },
+  sectionTitle: { color: colors.textDark, fontSize: 15, fontWeight: "700", marginBottom: 8 },
+  detailRow: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: colors.surfaceMuted },
+  detailLabel: { color: colors.textMuted, fontSize: 11, fontWeight: "600" },
+  detailValue: { color: colors.textDark, fontSize: 13, lineHeight: 19, marginTop: 2 },
   imageGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  image: { width: 100, height: 100, borderRadius: 10, backgroundColor: "#F3F4F6" },
+  image: { width: 100, height: 100, borderRadius: 10, backgroundColor: colors.surfaceMuted },
   historyRow: { flexDirection: "row", alignItems: "flex-start", paddingVertical: 8 },
-  timelineDot: { width: 9, height: 9, marginTop: 4, marginRight: 10, borderRadius: 5, backgroundColor: "#16A34A" },
+  timelineDot: { width: 9, height: 9, marginTop: 4, marginRight: 10, borderRadius: 5, backgroundColor: colors.primary },
   historyCopy: { flex: 1 },
-  historyStatus: { color: "#1F2937", fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
-  muted: { color: "#6B7280", fontSize: 12, lineHeight: 18, marginTop: 2 },
-  error: { color: "#B91C1C", fontSize: 13, marginVertical: 8 },
-  actionButton: { height: 48, alignItems: "center", justifyContent: "center", marginTop: 10, borderRadius: 11, backgroundColor: "#16A34A" },
-  destructive: { backgroundColor: "#DC2626" },
-  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  historyStatus: { color: colors.textDark, fontSize: 13, fontWeight: "700", textTransform: "capitalize" },
+  muted: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: 2 },
+  error: { color: colors.errorDark, fontSize: 13, marginVertical: 8 },
+  actionButton: { height: 48, alignItems: "center", justifyContent: "center", marginTop: 10, borderRadius: 11, backgroundColor: colors.primary },
+  destructive: { backgroundColor: colors.error },
+  primaryText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   modalBackdrop: { flex: 1, justifyContent: "center", padding: 20, backgroundColor: "rgba(17, 24, 39, 0.45)" },
-  rejectModal: { padding: 19, borderRadius: 16, backgroundColor: "#FFFFFF" },
-  reasonInput: { minHeight: 90, padding: 12, marginTop: 12, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, color: "#1F2937" },
+  rejectModal: { padding: 19, borderRadius: 16, backgroundColor: colors.white },
+  reasonInput: { minHeight: 90, padding: 12, marginTop: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 10, color: colors.textDark },
   modalActions: { flexDirection: "row", gap: 9, marginTop: 13 },
-  secondary: { flex: 1, height: 45, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#F3F4F6" },
-  secondaryText: { color: "#374151", fontSize: 13, fontWeight: "700" },
+  secondary: { flex: 1, height: 45, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.surfaceMuted },
+  secondaryText: { color: colors.textMedium, fontSize: 13, fontWeight: "700" },
   modalAction: { flex: 1, marginTop: 0 },
 });

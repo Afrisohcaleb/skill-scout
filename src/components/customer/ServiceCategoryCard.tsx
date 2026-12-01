@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../theme/AppTheme";
+import type { AppColors } from "../../theme/AppTheme";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { getServiceCategoryPresentation } from "../../constants/serviceCategories";
 import type { ServiceCategory } from "../../services/customerDiscovery";
@@ -15,6 +17,8 @@ export function ServiceCategoryCard({
   compact = false,
   selected = false,
 }: ServiceCategoryCardProps) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const presentation = getServiceCategoryPresentation(category.name);
 
   return (
@@ -41,7 +45,7 @@ export function ServiceCategoryCard({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   card: {
     width: "31.5%",
     minHeight: 105,
@@ -49,9 +53,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 13,
     borderRadius: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -63,11 +67,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
-  selectedCard: { borderColor: "#16A34A", backgroundColor: "#DCFCE7" },
+  selectedCard: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   icon: { fontSize: 26, marginBottom: 8 },
   compactIcon: { fontSize: 21, marginBottom: 0, marginRight: 8 },
   label: {
-    color: "#1F2937",
+    color: colors.textDark,
     fontSize: 12,
     fontWeight: "600",
     textAlign: "center",

@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,6 +16,7 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
+import { BrandName } from "../../src/components/BrandName";
 import type { User } from "@supabase/supabase-js";
 import {
   getInitialProviderDraft,
@@ -36,18 +39,6 @@ import {
 } from "../../src/services/accountRoles";
 import { supabase } from "../../src/services/supabase";
 
-const COLORS = {
-  primary: "#16A34A",
-  primaryLight: "#DCFCE7",
-  white: "#FFFFFF",
-  background: "#F9FAFB",
-  error: "#DC2626",
-  textDark: "#1F2937",
-  textMuted: "#6B7280",
-  textLight: "#9CA3AF",
-  border: "#E5E7EB",
-};
-
 const STEP_TITLES = [
   "Personal information",
   "Professional details",
@@ -62,6 +53,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9\s().-]+$/;
 
 export default function ProviderOnboardingScreen() {
+  const { colors, isDark } = useAppTheme();
+  const styles = createStyles(colors);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<ProviderApplication | null>(null);
   const [draft, setDraft] = useState<ProviderDraft | null>(null);
@@ -385,7 +378,7 @@ export default function ProviderOnboardingScreen() {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={COLORS.primary} size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
         <Text style={styles.muted}>Loading your provider profile...</Text>
       </View>
     );
@@ -413,14 +406,14 @@ export default function ProviderOnboardingScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topRow}>
-          <Text style={styles.brand}>Skill Scout</Text>
+          <BrandName />
           {profile?.verification_status &&
           profile.verification_status !== "incomplete" ? (
             <TouchableOpacity
@@ -775,7 +768,7 @@ export default function ProviderOnboardingScreen() {
               disabled={uploading || savingDraft}
             >
               {savingDraft ? (
-                <ActivityIndicator color={COLORS.white} />
+                <ActivityIndicator color={colors.white} />
               ) : (
                 <Text style={styles.primaryButtonText}>Continue</Text>
               )}
@@ -790,7 +783,7 @@ export default function ProviderOnboardingScreen() {
               disabled={submitting || uploading}
             >
               {submitting ? (
-                <ActivityIndicator color={COLORS.white} />
+                <ActivityIndicator color={colors.white} />
               ) : (
                 <Text style={styles.primaryButtonText}>
                   {profile?.verification_status === "rejected"
@@ -806,12 +799,12 @@ export default function ProviderOnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   centered: {
     flex: 1,
     padding: 28,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
     gap: 16,
@@ -829,15 +822,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  brand: { color: COLORS.primary, fontSize: 18, fontWeight: "700" },
+  brand: { color: colors.primary, fontSize: 18, fontWeight: "700" },
   title: {
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 26,
     fontWeight: "700",
     textAlign: "center",
   },
   subtitle: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontSize: 14,
     lineHeight: 21,
     textAlign: "center",
@@ -846,14 +839,14 @@ const styles = StyleSheet.create({
   },
   progressHeader: { marginBottom: 18 },
   stepCount: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 0.7,
   },
   stepTitle: {
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 19,
     fontWeight: "700",
     marginTop: 4,
@@ -861,21 +854,21 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 6,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     borderRadius: 4,
     overflow: "hidden",
   },
-  progressFill: { height: 6, backgroundColor: COLORS.primary },
+  progressFill: { height: 6, backgroundColor: colors.primary },
   card: {
     padding: 18,
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 16,
   },
   field: { marginBottom: 17 },
   label: {
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 7,
@@ -885,40 +878,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 1.3,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 11,
-    backgroundColor: COLORS.white,
-    color: COLORS.textDark,
+    backgroundColor: colors.white,
+    color: colors.textDark,
     fontSize: 15,
   },
   multilineInput: { minHeight: 110, textAlignVertical: "top" },
-  readonlyInput: { color: COLORS.textMuted, backgroundColor: COLORS.background },
-  inputError: { borderColor: COLORS.error },
+  readonlyInput: { color: colors.textMuted, backgroundColor: colors.background },
+  inputError: { borderColor: colors.error },
   fieldError: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: 12,
     marginTop: 5,
     lineHeight: 17,
   },
   helper: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 2,
     marginBottom: 12,
   },
-  muted: { color: COLORS.textMuted, fontSize: 14, lineHeight: 21 },
+  muted: { color: colors.textMuted, fontSize: 14, lineHeight: 21 },
   photoRow: { flexDirection: "row", alignItems: "center", marginBottom: 22 },
   profilePhoto: { width: 82, height: 82, borderRadius: 41 },
   photoPlaceholder: {
     width: 82,
     height: 82,
     borderRadius: 41,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
-  photoPlaceholderText: { color: COLORS.primary, fontWeight: "600" },
+  photoPlaceholderText: { color: colors.primary, fontWeight: "600" },
   photoCopy: { flex: 1, marginLeft: 15 },
   outlineButton: {
     alignSelf: "flex-start",
@@ -926,10 +919,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1.3,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     borderRadius: 10,
   },
-  outlineButtonText: { color: COLORS.primary, fontSize: 14, fontWeight: "700" },
+  outlineButtonText: { color: colors.primary, fontSize: 14, fontWeight: "700" },
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -940,38 +933,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 18,
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
   },
   categoryChipSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primaryLight,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
-  categoryText: { color: COLORS.textMuted, fontSize: 13, fontWeight: "500" },
-  categoryTextSelected: { color: COLORS.primary, fontWeight: "700" },
+  categoryText: { color: colors.textMuted, fontSize: 13, fontWeight: "500" },
+  categoryTextSelected: { color: colors.primary, fontWeight: "700" },
   choiceRow: { flexDirection: "row", gap: 8, marginBottom: 18 },
   choiceButton: {
     flex: 1,
     minHeight: 46,
     paddingHorizontal: 6,
     borderWidth: 1.2,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   choiceButtonSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primaryLight,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
-  choiceText: { color: COLORS.textMuted, fontSize: 13, fontWeight: "600" },
-  choiceTextSelected: { color: COLORS.primary },
+  choiceText: { color: colors.textMuted, fontSize: 13, fontWeight: "600" },
+  choiceTextSelected: { color: colors.primary },
   emptyState: {
     padding: 18,
     marginTop: 16,
     borderRadius: 12,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     alignItems: "center",
   },
   portfolioItem: {
@@ -980,22 +973,22 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
   },
   portfolioImage: { width: 80, height: 80, borderRadius: 10 },
   portfolioDetails: { flex: 1, gap: 8 },
-  removeText: { color: COLORS.error, fontWeight: "600", fontSize: 13 },
+  removeText: { color: colors.error, fontWeight: "600", fontSize: 13 },
   reviewRow: {
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   reviewLabel: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontSize: 12,
     marginBottom: 3,
   },
-  reviewValue: { color: COLORS.textDark, fontSize: 14, lineHeight: 20 },
+  reviewValue: { color: colors.textDark, fontSize: 14, lineHeight: 20 },
   reviewCheckRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1006,24 +999,24 @@ const styles = StyleSheet.create({
     width: 23,
     height: 23,
     borderWidth: 2,
-    borderColor: COLORS.textLight,
+    borderColor: colors.textLight,
     borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
-  checkboxChecked: { borderColor: COLORS.primary, backgroundColor: COLORS.primary },
-  checkmark: { color: COLORS.white, fontWeight: "700", fontSize: 13 },
+  checkboxChecked: { borderColor: colors.primary, backgroundColor: colors.primary },
+  checkmark: { color: colors.white, fontWeight: "700", fontSize: 13 },
   rejectionBox: {
     padding: 13,
     marginTop: 15,
     borderRadius: 10,
-    backgroundColor: "#FEF2F2",
+    backgroundColor: colors.errorBackground,
   },
-  rejectionTitle: { color: COLORS.error, fontSize: 14, fontWeight: "700" },
-  rejectionText: { color: COLORS.textDark, fontSize: 14, lineHeight: 20, marginTop: 5 },
+  rejectionTitle: { color: colors.error, fontSize: 14, fontWeight: "700" },
+  rejectionText: { color: colors.textDark, fontSize: 14, lineHeight: 20, marginTop: 5 },
   requestError: {
     marginTop: 14,
-    color: COLORS.error,
+    color: colors.error,
     fontSize: 14,
     textAlign: "center",
     lineHeight: 20,
@@ -1040,13 +1033,13 @@ const styles = StyleSheet.create({
     minWidth: 92,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
   },
-  backButtonText: { color: COLORS.textDark, fontSize: 15, fontWeight: "600" },
+  backButtonText: { color: colors.textDark, fontSize: 15, fontWeight: "600" },
   primaryButton: {
     minHeight: 52,
     minWidth: 132,
@@ -1054,9 +1047,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
   },
-  primaryButtonText: { color: COLORS.white, fontSize: 15, fontWeight: "700" },
+  primaryButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
   disabledButton: { opacity: 0.6 },
-  link: { color: COLORS.primary, fontSize: 14, fontWeight: "600" },
+  link: { color: colors.primary, fontSize: 14, fontWeight: "600" },
 });

@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../../src/theme/AppTheme";
+import type { AppColors } from "../../../src/theme/AppTheme";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -21,11 +23,14 @@ import type { ApprovedProviderProfile } from "../../../src/services/customerDisc
 import { getApprovedProviderProfile } from "../../../src/services/customerDiscovery";
 import { createBooking } from "../../../src/services/bookings";
 import { supabase } from "../../../src/services/supabase";
+import { BrandName } from "../../../src/components/BrandName";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export default function CreateBookingScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const { providerId } = useLocalSearchParams<{ providerId: string }>();
   const [userId, setUserId] = useState("");
   const [provider, setProvider] = useState<ApprovedProviderProfile | null>(null);
@@ -210,7 +215,7 @@ export default function CreateBookingScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#16A34A" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.muted}>Loading booking form...</Text>
       </View>
     );
@@ -225,7 +230,7 @@ export default function CreateBookingScreen() {
         <TouchableOpacity style={styles.back} onPress={() => router.back()}>
           <Text style={styles.backText}>‹  Provider profile</Text>
         </TouchableOpacity>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName />
         <Text style={styles.title}>Request a booking</Text>
         {provider ? (
           <View style={styles.providerCard}>
@@ -372,7 +377,7 @@ export default function CreateBookingScreen() {
                 disabled={submitting}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={colors.white} />
                 ) : (
                   <Text style={styles.primaryButtonText}>Send booking request</Text>
                 )}
@@ -393,6 +398,8 @@ export default function CreateBookingScreen() {
 }
 
 function Summary({ label, value }: { label: string; value: string }) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.summaryRow}>
       <Text style={styles.summaryLabel}>{label}</Text>
@@ -401,37 +408,36 @@ function Summary({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 36 },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, backgroundColor: "#F9FAFB" },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, backgroundColor: colors.background },
   back: { marginBottom: 16 },
-  backText: { color: "#15803D", fontSize: 14, fontWeight: "700" },
-  brand: { color: "#16A34A", fontSize: 15, fontWeight: "700" },
-  title: { color: "#1F2937", fontSize: 25, fontWeight: "700", marginTop: 5, marginBottom: 18 },
-  providerCard: { padding: 15, marginBottom: 18, borderRadius: 13, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB" },
-  providerName: { color: "#1F2937", fontSize: 16, fontWeight: "700", marginTop: 3 },
-  label: { color: "#374151", fontSize: 13, fontWeight: "600", marginBottom: 7, marginTop: 12 },
-  input: { minHeight: 46, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, backgroundColor: "#FFFFFF", color: "#1F2937", fontSize: 14 },
+  backText: { color: colors.primaryDark, fontSize: 14, fontWeight: "700" },
+  title: { color: colors.textDark, fontSize: 25, fontWeight: "700", marginTop: 5, marginBottom: 18 },
+  providerCard: { padding: 15, marginBottom: 18, borderRadius: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  providerName: { color: colors.textDark, fontSize: 16, fontWeight: "700", marginTop: 3 },
+  label: { color: colors.textMedium, fontSize: 13, fontWeight: "600", marginBottom: 7, marginTop: 12 },
+  input: { minHeight: 46, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.white, color: colors.textDark, fontSize: 14 },
   multiline: { minHeight: 105 },
   multilineSmall: { minHeight: 76 },
   row: { flexDirection: "row", gap: 10 },
   half: { flex: 1 },
-  helper: { color: "#6B7280", fontSize: 12, lineHeight: 18, marginTop: 5 },
-  muted: { color: "#6B7280", fontSize: 13, lineHeight: 19 },
-  attachButton: { height: 45, alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "#16A34A", backgroundColor: "#F0FDF4" },
-  attachText: { color: "#15803D", fontSize: 14, fontWeight: "700" },
+  helper: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  muted: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  attachButton: { height: 45, alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primaryTint },
+  attachText: { color: colors.primaryDark, fontSize: 14, fontWeight: "700" },
   imageRow: { gap: 9, paddingVertical: 10 },
-  preview: { width: 78, height: 78, borderRadius: 9, backgroundColor: "#E5E7EB" },
-  error: { color: "#B91C1C", fontSize: 13, marginTop: 12 },
-  primaryButton: { height: 50, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#16A34A", marginTop: 20 },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  preview: { width: 78, height: 78, borderRadius: 9, backgroundColor: colors.border },
+  error: { color: colors.errorDark, fontSize: 13, marginTop: 12 },
+  primaryButton: { height: 50, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: colors.primary, marginTop: 20 },
+  primaryButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(17, 24, 39, 0.45)" },
-  modalCard: { maxHeight: "88%", padding: 22, paddingBottom: 30, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: "#FFFFFF" },
-  modalTitle: { color: "#1F2937", fontSize: 21, fontWeight: "700", marginBottom: 10 },
-  summaryRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
-  summaryLabel: { color: "#6B7280", fontSize: 12, fontWeight: "600" },
-  summaryValue: { color: "#1F2937", fontSize: 14, lineHeight: 20, marginTop: 3 },
-  secondaryButton: { height: 45, alignItems: "center", justifyContent: "center", marginTop: 9, borderRadius: 10, backgroundColor: "#F3F4F6" },
-  secondaryText: { color: "#374151", fontSize: 14, fontWeight: "700" },
+  modalCard: { maxHeight: "88%", padding: 22, paddingBottom: 30, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: colors.white },
+  modalTitle: { color: colors.textDark, fontSize: 21, fontWeight: "700", marginBottom: 10 },
+  summaryRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.surfaceMuted },
+  summaryLabel: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  summaryValue: { color: colors.textDark, fontSize: 14, lineHeight: 20, marginTop: 3 },
+  secondaryButton: { height: 45, alignItems: "center", justifyContent: "center", marginTop: 9, borderRadius: 10, backgroundColor: colors.surfaceMuted },
+  secondaryText: { color: colors.textMedium, fontSize: 14, fontWeight: "700" },
 });

@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
+import { BrandName } from "../../src/components/BrandName";
 import { supabase } from "../../src/services/supabase";
 
 type AdminSection = "overview" | "applications" | "users";
@@ -128,6 +131,8 @@ async function getUserListErrorMessage(error: unknown): Promise<string> {
 }
 
 export default function AdminDashboardScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [section, setSection] = useState<AdminSection>("overview");
   const [overview, setOverview] = useState(EMPTY_OVERVIEW);
   const [applications, setApplications] = useState<ProviderApplication[]>([]);
@@ -396,7 +401,7 @@ export default function AdminDashboardScreen() {
       >
         <View style={styles.header}>
           <View>
-            <Text style={styles.brand}>Skill Scout</Text>
+            <BrandName />
             <Text style={styles.title}>Admin dashboard</Text>
           </View>
           <TouchableOpacity onPress={() => void signOut()}>
@@ -441,7 +446,7 @@ export default function AdminDashboardScreen() {
         ) : null}
 
         {loading ? (
-          <ActivityIndicator style={styles.loader} color="#16A34A" size="large" />
+          <ActivityIndicator style={styles.loader} color={colors.primary} size="large" />
         ) : section === "overview" ? (
           <View style={styles.statGrid}>
             {statCards.map(([label, value]) => (
@@ -498,7 +503,7 @@ export default function AdminDashboardScreen() {
               </TouchableOpacity>
             </View>
             {usersLoading ? (
-              <ActivityIndicator color="#16A34A" style={styles.loader} />
+              <ActivityIndicator color={colors.primary} style={styles.loader} />
             ) : users.length ? (
               users.map((user) => (
                 <View key={user.id} style={styles.userCard}>
@@ -565,7 +570,7 @@ export default function AdminDashboardScreen() {
                 </TouchableOpacity>
               </View>
               {detailsLoading ? (
-                <ActivityIndicator color="#16A34A" style={styles.loader} />
+                <ActivityIndicator color={colors.primary} style={styles.loader} />
               ) : selectedApplication ? (
                 <>
                   {profilePhotoUrl ? (
@@ -685,51 +690,50 @@ export default function AdminDashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingTop: 54, paddingBottom: 32 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  brand: { color: "#16A34A", fontSize: 15, fontWeight: "700" },
-  title: { color: "#1F2937", fontSize: 25, fontWeight: "700", marginTop: 4 },
-  signOut: { color: "#DC2626", fontSize: 13, fontWeight: "700" },
-  tabs: { flexDirection: "row", marginTop: 22, marginBottom: 18, borderBottomWidth: 1, borderColor: "#E5E7EB" },
+  title: { color: colors.textDark, fontSize: 25, fontWeight: "700", marginTop: 4 },
+  signOut: { color: colors.error, fontSize: 13, fontWeight: "700" },
+  tabs: { flexDirection: "row", marginTop: 22, marginBottom: 18, borderBottomWidth: 1, borderColor: colors.border },
   tab: { flex: 1, alignItems: "center", paddingVertical: 11 },
-  tabSelected: { borderBottomWidth: 2, borderBottomColor: "#16A34A" },
-  tabText: { color: "#6B7280", fontSize: 12, fontWeight: "600" },
-  tabTextSelected: { color: "#15803D" },
+  tabSelected: { borderBottomWidth: 2, borderBottomColor: colors.primary },
+  tabText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  tabTextSelected: { color: colors.primaryDark },
   loader: { marginVertical: 24 },
-  error: { padding: 11, marginBottom: 12, borderRadius: 9, backgroundColor: "#FEF2F2", color: "#B91C1C", fontSize: 13 },
+  error: { padding: 11, marginBottom: 12, borderRadius: 9, backgroundColor: colors.errorBackground, color: colors.errorDark, fontSize: 13 },
   statGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
-  statCard: { width: "48%", minHeight: 103, padding: 16, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB" },
-  statValue: { color: "#15803D", fontSize: 26, fontWeight: "700" },
-  statLabel: { color: "#6B7280", fontSize: 12, marginTop: 6 },
-  applicationCard: { padding: 16, marginBottom: 10, borderRadius: 13, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB" },
-  userCard: { padding: 15, marginBottom: 10, borderRadius: 13, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB" },
-  userName: { color: "#1F2937", fontSize: 16, fontWeight: "700", marginBottom: 5 },
-  cardText: { color: "#6B7280", fontSize: 13, lineHeight: 19, marginTop: 3 },
-  viewDetails: { color: "#15803D", fontSize: 13, fontWeight: "700", marginTop: 9 },
-  empty: { color: "#6B7280", fontSize: 14, textAlign: "center", padding: 25 },
+  statCard: { width: "48%", minHeight: 103, padding: 16, marginBottom: 12, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  statValue: { color: colors.primaryDark, fontSize: 26, fontWeight: "700" },
+  statLabel: { color: colors.textMuted, fontSize: 12, marginTop: 6 },
+  applicationCard: { padding: 16, marginBottom: 10, borderRadius: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  userCard: { padding: 15, marginBottom: 10, borderRadius: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  userName: { color: colors.textDark, fontSize: 16, fontWeight: "700", marginBottom: 5 },
+  cardText: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: 3 },
+  viewDetails: { color: colors.primaryDark, fontSize: 13, fontWeight: "700", marginTop: 9 },
+  empty: { color: colors.textMuted, fontSize: 14, textAlign: "center", padding: 25 },
   searchRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  searchInput: { flex: 1, height: 46, paddingHorizontal: 12, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, backgroundColor: "#FFFFFF" },
-  searchButton: { paddingHorizontal: 14, justifyContent: "center", borderRadius: 10, backgroundColor: "#16A34A" },
-  searchButtonText: { color: "#FFFFFF", fontWeight: "700" },
-  userAction: { alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9, backgroundColor: "#FEF2F2" },
-  userActionText: { color: "#B91C1C", fontSize: 12, fontWeight: "700" },
-  nextPage: { alignItems: "center", padding: 13, borderRadius: 10, backgroundColor: "#DCFCE7" },
-  nextPageText: { color: "#166534", fontWeight: "700" },
+  searchInput: { flex: 1, height: 46, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.white },
+  searchButton: { paddingHorizontal: 14, justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },
+  searchButtonText: { color: colors.white, fontWeight: "700" },
+  userAction: { alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9, backgroundColor: colors.errorBackground },
+  userActionText: { color: colors.errorDark, fontSize: 12, fontWeight: "700" },
+  nextPage: { alignItems: "center", padding: 13, borderRadius: 10, backgroundColor: colors.primaryLight },
+  nextPageText: { color: colors.primaryStrong, fontWeight: "700" },
   modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(17, 24, 39, 0.45)" },
-  modal: { maxHeight: "92%", padding: 20, paddingBottom: 28, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: "#FFFFFF" },
+  modal: { maxHeight: "92%", padding: 20, paddingBottom: 28, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: colors.white },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  modalTitle: { color: "#1F2937", fontSize: 20, fontWeight: "700" },
-  close: { color: "#6B7280", fontSize: 28 },
-  detailHeading: { color: "#1F2937", fontSize: 14, fontWeight: "700", marginTop: 16, marginBottom: 3 },
+  modalTitle: { color: colors.textDark, fontSize: 20, fontWeight: "700" },
+  close: { color: colors.textMuted, fontSize: 28 },
+  detailHeading: { color: colors.textDark, fontSize: 14, fontWeight: "700", marginTop: 16, marginBottom: 3 },
   portfolioGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginTop: 8 },
-  profilePhoto: { width: 92, height: 92, borderRadius: 46, backgroundColor: "#DCFCE7", alignSelf: "center", marginVertical: 10 },
+  profilePhoto: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.primaryLight, alignSelf: "center", marginVertical: 10 },
   portfolioItem: { width: "48%", marginBottom: 10 },
-  portfolioImage: { width: "100%", aspectRatio: 1, borderRadius: 10, backgroundColor: "#F3F4F6" },
+  portfolioImage: { width: "100%", aspectRatio: 1, borderRadius: 10, backgroundColor: colors.surfaceMuted },
   reviewActions: { flexDirection: "row", gap: 10, marginTop: 20, marginBottom: 10 },
-  approveButton: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#16A34A" },
-  rejectButton: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#DC2626" },
-  actionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  reasonInput: { minHeight: 90, padding: 12, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, color: "#1F2937", textAlignVertical: "top" },
+  approveButton: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.primary },
+  rejectButton: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.error },
+  actionText: { color: colors.white, fontSize: 14, fontWeight: "700" },
+  reasonInput: { minHeight: 90, padding: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 10, color: colors.textDark, textAlignVertical: "top" },
 });

@@ -1,27 +1,43 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { BookingStatus } from "../services/bookings";
-
-const BADGE_STYLES: Record<
-  BookingStatus,
-  { backgroundColor: string; color: string }
-> = {
-  pending: { backgroundColor: "#FEF3C7", color: "#92400E" },
-  accepted: { backgroundColor: "#DBEAFE", color: "#1D4ED8" },
-  rejected: { backgroundColor: "#FEE2E2", color: "#B91C1C" },
-  in_progress: { backgroundColor: "#EDE9FE", color: "#6D28D9" },
-  completed: { backgroundColor: "#DCFCE7", color: "#166534" },
-  cancelled: { backgroundColor: "#F3F4F6", color: "#4B5563" },
-};
+import { useAppTheme } from "../theme/AppTheme";
 
 interface BookingStatusBadgeProps {
   status: BookingStatus;
 }
 
 export function BookingStatusBadge({ status }: BookingStatusBadgeProps) {
-  const colors = BADGE_STYLES[status];
+  const { colors } = useAppTheme();
+  const badgeColors = {
+    pending: {
+      backgroundColor: colors.statusPendingBackground,
+      color: colors.statusPendingText,
+    },
+    accepted: {
+      backgroundColor: colors.statusAcceptedBackground,
+      color: colors.statusAcceptedText,
+    },
+    rejected: {
+      backgroundColor: colors.statusRejectedBackground,
+      color: colors.statusRejectedText,
+    },
+    in_progress: {
+      backgroundColor: colors.statusProgressBackground,
+      color: colors.statusProgressText,
+    },
+    completed: {
+      backgroundColor: colors.statusCompletedBackground,
+      color: colors.statusCompletedText,
+    },
+    cancelled: {
+      backgroundColor: colors.statusCancelledBackground,
+      color: colors.statusCancelledText,
+    },
+  }[status];
+
   return (
-    <View style={[styles.badge, { backgroundColor: colors.backgroundColor }]}>
-      <Text style={[styles.text, { color: colors.color }]}>
+    <View style={[styles.badge, { backgroundColor: badgeColors.backgroundColor }]}>
+      <Text style={[styles.text, { color: badgeColors.color }]}>
         {status.replace("_", " ")}
       </Text>
     </View>

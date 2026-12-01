@@ -1,3 +1,5 @@
+import { useAppTheme } from "../src/theme/AppTheme";
+import type { AppColors } from "../src/theme/AppTheme";
 import React from "react";
 import {
   View,
@@ -10,39 +12,9 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
+import { BrandName } from "../src/components/BrandName";
 
 const { width } = Dimensions.get("window");
-
-const COLORS = {
-  primary: "#16A34A",
-  primaryDark: "#15803D",
-  primaryLight: "#DCFCE7",
-  white: "#FFFFFF",
-  textDark: "#1F2937",
-  textMuted: "#6B7280",
-  textLight: "#9CA3AF",
-  background: "#F9FAFB",
-  border: "#E5E7EB",
-};
-
-function BrandIcon() {
-  return (
-    <View style={styles.iconContainer}>
-      <View style={styles.iconOuter}>
-        <View style={styles.iconInner}>
-          {/* Magnifier circle */}
-          <View style={styles.magnifierCircle} />
-          {/* Magnifier handle */}
-          <View style={styles.magnifierHandle} />
-          {/* Person silhouette dot */}
-          <View style={styles.personDot} />
-          {/* Person body */}
-          <View style={styles.personBody} />
-        </View>
-      </View>
-    </View>
-  );
-}
 
 interface FeatureItemProps {
   emoji: string;
@@ -50,6 +22,8 @@ interface FeatureItemProps {
 }
 
 function FeatureItem({ emoji, text }: FeatureItemProps) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.featureItem}>
       <View style={styles.featureBadge}>
@@ -61,9 +35,11 @@ function FeatureItem({ emoji, text }: FeatureItemProps) {
 }
 
 export default function Index() {
+  const { colors, isDark } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -71,9 +47,7 @@ export default function Index() {
       >
         {/* Top section */}
         <View style={styles.topSection}>
-          <BrandIcon />
-
-          <Text style={styles.brandName}>Skill Scout</Text>
+          <BrandName size="large" />
 
           <Text style={styles.heading}>
             Find the Right Professional{"\n"}for Every Job.
@@ -123,10 +97,10 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -141,91 +115,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  iconContainer: {
-    marginBottom: 20,
-  },
-  iconOuter: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: COLORS.primaryLight,
-    justifyContent: "center",
-    alignItems: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
-  },
-  iconInner: {
-    width: 56,
-    height: 56,
-    position: "relative",
-  },
-  magnifierCircle: {
-    position: "absolute",
-    top: 4,
-    left: 4,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 3.5,
-    borderColor: COLORS.primary,
-    backgroundColor: "transparent",
-  },
-  magnifierHandle: {
-    position: "absolute",
-    top: 30,
-    left: 30,
-    width: 14,
-    height: 3.5,
-    backgroundColor: COLORS.primary,
-    borderRadius: 2,
-    transform: [{ rotate: "45deg" }],
-  },
-  personDot: {
-    position: "absolute",
-    top: 8,
-    right: 6,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: COLORS.primaryDark,
-  },
-  personBody: {
-    position: "absolute",
-    top: 20,
-    right: 4,
-    width: 14,
-    height: 8,
-    borderTopLeftRadius: 7,
-    borderTopRightRadius: 7,
-    backgroundColor: COLORS.primaryDark,
-  },
-  brandName: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: COLORS.primary,
-    letterSpacing: 0.5,
-    marginBottom: 20,
-  },
   heading: {
     fontSize: 22,
     fontWeight: "700",
-    color: COLORS.textDark,
+    color: colors.textDark,
     textAlign: "center",
     lineHeight: 30,
     marginBottom: 12,
   },
   description: {
     fontSize: 15,
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     textAlign: "center",
     lineHeight: 22,
     maxWidth: width * 0.85,
@@ -233,13 +133,13 @@ const styles = StyleSheet.create({
 
   /* ── Features section ── */
   featuresSection: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
     borderRadius: 16,
     paddingVertical: 20,
     paddingHorizontal: 20,
     marginBottom: 32,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     ...Platform.select({
       ios: {
         shadowColor: "#000",
@@ -261,7 +161,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 14,
@@ -272,7 +172,7 @@ const styles = StyleSheet.create({
   featureText: {
     fontSize: 15,
     fontWeight: "500",
-    color: COLORS.textDark,
+    color: colors.textDark,
   },
 
   /* ── Actions section ── */
@@ -281,13 +181,13 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   primaryButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",
     ...Platform.select({
       ios: {
-        shadowColor: COLORS.primary,
+        shadowColor: colors.primary,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.25,
         shadowRadius: 8,
@@ -298,21 +198,21 @@ const styles = StyleSheet.create({
     }),
   },
   primaryButtonText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 17,
     fontWeight: "700",
     letterSpacing: 0.3,
   },
   secondaryButton: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",
     borderWidth: 1.5,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
   },
   secondaryButtonText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 17,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -326,12 +226,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 3,
     borderRadius: 2,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     marginBottom: 14,
   },
   footerText: {
     fontSize: 13,
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: "center",
     fontStyle: "italic",
     letterSpacing: 0.2,

@@ -1,4 +1,7 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { router } from "expo-router";
+import { BrandName } from "../../src/components/BrandName";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -41,6 +44,8 @@ function matchesFilter(booking: Booking, filter: ProviderFilter): boolean {
 }
 
 export default function ProviderBookingsScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<ProviderFilter>("requests");
   const [loading, setLoading] = useState(true);
@@ -101,7 +106,7 @@ export default function ProviderBookingsScreen() {
         >
           <Text style={styles.notificationText}>Notifications</Text>
         </TouchableOpacity>
-        <Text style={styles.brand}>Skill Scout</Text>
+        <BrandName />
         <Text style={styles.title}>Booking requests</Text>
       </View>
       <FlatList
@@ -168,7 +173,7 @@ export default function ProviderBookingsScreen() {
               </View>
             ) : loading ? (
               <View style={styles.state}>
-                <ActivityIndicator size="large" color="#16A34A" />
+                <ActivityIndicator size="large" color={colors.primary} />
                 <Text style={styles.detail}>Loading booking requests...</Text>
               </View>
             ) : null}
@@ -195,7 +200,7 @@ export default function ProviderBookingsScreen() {
               setRefreshing(true);
               void loadBookings();
             }}
-            tintColor="#16A34A"
+            tintColor={colors.primary}
           />
         }
       />
@@ -203,28 +208,27 @@ export default function ProviderBookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
-  back: { color: "#15803D", fontSize: 13, fontWeight: "700", marginBottom: 15 },
+  back: { color: colors.primaryDark, fontSize: 13, fontWeight: "700", marginBottom: 15 },
   notifications: { position: "absolute", right: 20, top: 18 },
-  notificationText: { color: "#15803D", fontSize: 12, fontWeight: "700" },
-  brand: { color: "#16A34A", fontSize: 14, fontWeight: "700" },
-  title: { color: "#1F2937", fontSize: 24, fontWeight: "700", marginTop: 4 },
+  notificationText: { color: colors.primaryDark, fontSize: 12, fontWeight: "700" },
+  title: { color: colors.textDark, fontSize: 24, fontWeight: "700", marginTop: 4 },
   list: { paddingHorizontal: 18, paddingBottom: 20, flexGrow: 1 },
   filters: { gap: 7, paddingVertical: 10 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: "#E5E7EB" },
-  chipSelected: { backgroundColor: "#DCFCE7" },
-  chipText: { color: "#6B7280", fontSize: 12, fontWeight: "600" },
-  chipTextSelected: { color: "#166534" },
-  card: { padding: 15, marginTop: 10, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, backgroundColor: "#FFFFFF" },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: colors.border },
+  chipSelected: { backgroundColor: colors.primaryLight },
+  chipText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  chipTextSelected: { color: colors.primaryStrong },
+  card: { padding: 15, marginTop: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 14, backgroundColor: colors.white },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  customer: { flex: 1, color: "#1F2937", fontSize: 15, fontWeight: "700" },
-  service: { color: "#374151", fontSize: 14, fontWeight: "600", marginTop: 8 },
-  detail: { color: "#6B7280", fontSize: 12, lineHeight: 18, marginTop: 5 },
-  open: { color: "#15803D", fontSize: 12, fontWeight: "700", marginTop: 9 },
+  customer: { flex: 1, color: colors.textDark, fontSize: 15, fontWeight: "700" },
+  service: { color: colors.textMedium, fontSize: 14, fontWeight: "600", marginTop: 8 },
+  detail: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  open: { color: colors.primaryDark, fontSize: 12, fontWeight: "700", marginTop: 9 },
   state: { alignItems: "center", justifyContent: "center", padding: 26 },
-  emptyTitle: { color: "#1F2937", fontSize: 17, fontWeight: "700", textAlign: "center" },
-  error: { color: "#B91C1C", fontSize: 13, textAlign: "center" },
-  retry: { color: "#15803D", fontWeight: "700", marginTop: 10 },
+  emptyTitle: { color: colors.textDark, fontSize: 17, fontWeight: "700", textAlign: "center" },
+  error: { color: colors.errorDark, fontSize: 13, textAlign: "center" },
+  retry: { color: colors.primaryDark, fontWeight: "700", marginTop: 10 },
 });

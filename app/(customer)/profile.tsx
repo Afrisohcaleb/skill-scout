@@ -1,8 +1,11 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -18,10 +21,19 @@ import {
   setActiveAccountMode,
 } from "../../src/services/accountRoles";
 import { supabase } from "../../src/services/supabase";
+import { BrandName } from "../../src/components/BrandName";
+import type { ThemePreference } from "../../src/theme/AppTheme";
 
 const LOCATION_KEY = "skill-scout:customer-location";
+const THEME_OPTIONS: Array<{ value: ThemePreference; label: string }> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 export default function CustomerProfileScreen() {
+  const { colors, preference, setPreference } = useAppTheme();
+  const styles = createStyles(colors);
   const [user, setUser] = useState<User | null>(null);
   const [locationLabel, setLocationLabel] = useState("Cameroon");
   const [activeMode, setActiveMode] = useState<"customer" | "provider">(
@@ -138,15 +150,18 @@ export default function CustomerProfileScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color="#16A34A" />
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <View style={styles.content}>
-        <Text style={styles.brand}>Skill Scout</Text>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentContainer}
+      >
+        <BrandName size="large" style={styles.brandLogo} />
         <Text style={styles.title}>Your profile</Text>
         <View style={styles.card}>
           <Text style={styles.name}>
@@ -160,6 +175,47 @@ export default function CustomerProfileScreen() {
           <Text style={styles.locationLabel}>Current mode</Text>
           <Text style={styles.detail}>
             {activeMode === "customer" ? "Customer Mode" : "Provider Mode"}
+          </Text>
+        </View>
+        <View style={styles.appearanceSection}>
+          <Text style={styles.locationLabel}>Appearance</Text>
+          <View style={styles.themeOptions}>
+            {THEME_OPTIONS.map((option) => {
+              const selected = preference === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[
+                    styles.themeOption,
+                    selected && styles.themeOptionSelected,
+                  ]}
+                  onPress={() => {
+                    void setPreference(option.value).catch(() => {
+                      Alert.alert(
+                        "Theme not saved",
+                        "We couldn't save your appearance preference. Please try again."
+                      );
+                    });
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                >
+                  <Text
+                    style={[
+                      styles.themeOptionText,
+                      selected && styles.themeOptionTextSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text style={styles.appearanceHint}>
+            {preference === "system"
+              ? "Matches your device appearance."
+              : `Using ${preference} appearance.`}
           </Text>
         </View>
         <TouchableOpacity
@@ -181,35 +237,59 @@ export default function CustomerProfileScreen() {
         <TouchableOpacity style={styles.button} onPress={() => void signOut()}>
           <Text style={styles.buttonText}>Sign out</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
       <CustomerBottomNav active="profile" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  content: { flex: 1, padding: 22, paddingTop: 60 },
-  brand: { color: "#16A34A", fontSize: 17, fontWeight: "700", marginBottom: 26 },
-  title: { color: "#1F2937", fontSize: 26, fontWeight: "700", marginBottom: 18 },
+  content: { flex: 1 },
+  contentContainer: { padding: 22, paddingTop: 60, paddingBottom: 28 },
+  brandLogo: { marginBottom: 26 },
+  title: { color: colors.textDark, fontSize: 26, fontWeight: "700", marginBottom: 18 },
   card: {
     padding: 18,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    backgroundColor: "#FFFFFF",
+    borderColor: colors.border,
+    backgroundColor: colors.white,
   },
-  name: { color: "#1F2937", fontSize: 18, fontWeight: "700" },
-  detail: { color: "#6B7280", fontSize: 14, marginTop: 7 },
-  locationLabel: { color: "#6B7280", fontSize: 12, marginTop: 18 },
+  name: { color: colors.textDark, fontSize: 18, fontWeight: "700" },
+  detail: { color: colors.textMuted, fontSize: 14, marginTop: 7 },
+  locationLabel: { color: colors.textMuted, fontSize: 12, marginTop: 18 },
+  appearanceSection: { marginTop: 6 },
+  themeOptions: { flexDirection: "row", gap: 8, marginTop: 8 },
+  themeOption: {
+    flex: 1,
+    minHeight: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+  },
+  themeOptionSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
+  },
+  themeOptionText: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  themeOptionTextSelected: { color: colors.primaryDark },
+  appearanceHint: { color: colors.textMuted, fontSize: 12, marginTop: 7 },
   button: {
     height: 50,
     marginTop: 18,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -217,10 +297,10 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: 18,
     borderRadius: 12,
-    backgroundColor: "#16A34A",
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  modeButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  buttonText: { color: "#DC2626", fontSize: 15, fontWeight: "700" },
+  modeButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
+  buttonText: { color: colors.error, fontSize: 15, fontWeight: "700" },
 });

@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -18,26 +20,18 @@ import {
   signInWithEmail,
 } from "../../src/services/auth";
 import { navigateToAccountHome } from "../../src/services/accountRoles";
+import { BrandName } from "../../src/components/BrandName";
 import {
   getRememberSessionPreference,
   setRememberSessionPreference,
   supabase,
 } from "../../src/services/supabase";
 
-const COLORS = {
-  primary: "#16A34A",
-  white: "#FFFFFF",
-  background: "#F9FAFB",
-  error: "#DC2626",
-  textDark: "#1F2937",
-  textMuted: "#6B7280",
-  textLight: "#9CA3AF",
-  border: "#E5E7EB",
-};
-
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -142,6 +136,7 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
+          <BrandName size="large" style={styles.brandLogo} />
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>Log in to your Skill Scout account</Text>
         </View>
@@ -257,7 +252,7 @@ export default function LoginScreen() {
             accessibilityRole="button"
           >
             {loading ? (
-              <ActivityIndicator color={COLORS.white} />
+              <ActivityIndicator color={colors.white} />
             ) : (
               <Text style={styles.primaryButtonText}>Log In</Text>
             )}
@@ -275,10 +270,10 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -291,14 +286,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 40,
   },
+  brandLogo: { marginBottom: 20 },
   title: {
     marginBottom: 8,
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 28,
     fontWeight: "700",
   },
   subtitle: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontSize: 16,
     textAlign: "center",
   },
@@ -310,7 +306,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginBottom: 8,
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -319,19 +315,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1.5,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: COLORS.white,
-    color: COLORS.textDark,
+    backgroundColor: colors.white,
+    color: colors.textDark,
     fontSize: 16,
   },
   inputError: {
-    borderColor: COLORS.error,
+    borderColor: colors.error,
   },
   errorText: {
     marginTop: 5,
     marginLeft: 4,
-    color: COLORS.error,
+    color: colors.error,
     fontSize: 12,
   },
   passwordContainer: {
@@ -348,7 +344,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   passwordToggleText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -368,38 +364,38 @@ const styles = StyleSheet.create({
     height: 22,
     marginRight: 9,
     borderWidth: 2,
-    borderColor: COLORS.textLight,
+    borderColor: colors.textLight,
     borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
   },
   checkboxChecked: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary,
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
   },
   checkmark: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 13,
     fontWeight: "700",
   },
   rememberText: {
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 14,
   },
   forgotText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 14,
     fontWeight: "600",
   },
   requestError: {
     marginTop: 12,
-    color: COLORS.error,
+    color: colors.error,
     fontSize: 14,
     textAlign: "center",
   },
   notice: {
     marginTop: 12,
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 14,
     textAlign: "center",
   },
@@ -408,7 +404,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 16,
     borderRadius: 14,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -416,7 +412,7 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   primaryButtonText: {
-    color: COLORS.white,
+    color: colors.white,
     fontSize: 16,
     fontWeight: "700",
   },
@@ -427,11 +423,11 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   footerText: {
-    color: COLORS.textMuted,
+    color: colors.textMuted,
     fontSize: 15,
   },
   linkText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 15,
     fontWeight: "700",
   },

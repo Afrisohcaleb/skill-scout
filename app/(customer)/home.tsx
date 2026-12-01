@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -32,6 +34,7 @@ import {
 } from "../../src/services/customerDiscovery";
 import type { ApprovedProvider } from "../../src/services/customerDiscovery";
 import { supabase } from "../../src/services/supabase";
+import { BrandName } from "../../src/components/BrandName";
 
 const LOCATION_KEY = "skill-scout:customer-location";
 
@@ -66,6 +69,8 @@ function locationLabel(location: CustomerLocation): string {
 }
 
 export default function CustomerHomeScreen() {
+  const { colors, isDark } = useAppTheme();
+  const styles = createStyles(colors);
   const [user, setUser] = useState<User | null>(null);
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [providers, setProviders] = useState<ApprovedProvider[]>([]);
@@ -186,7 +191,7 @@ export default function CustomerHomeScreen() {
   if (loading) {
     return (
       <View style={styles.loadingScreen}>
-        <ActivityIndicator size="large" color="#16A34A" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Loading Skill Scout...</Text>
       </View>
     );
@@ -212,7 +217,7 @@ export default function CustomerHomeScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -224,13 +229,13 @@ export default function CustomerHomeScreen() {
               setRefreshing(true);
               void loadData(true);
             }}
-            tintColor="#16A34A"
+            tintColor={colors.primary}
           />
         }
       >
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.brand}>Skill Scout</Text>
+            <BrandName />
             <Text style={styles.greeting}>Hello, {greetingName} 👋</Text>
           </View>
           <TouchableOpacity
@@ -269,7 +274,7 @@ export default function CustomerHomeScreen() {
             onChangeText={setSearch}
             style={styles.searchInput}
             placeholder="Search professionals or services"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.textLight}
             returnKeyType="search"
             accessibilityLabel="Search professionals or services"
             onSubmitEditing={() =>
@@ -447,8 +452,8 @@ export default function CustomerHomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 28 },
   loadingScreen: {
@@ -457,42 +462,41 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 24,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: colors.background,
   },
-  loadingText: { color: "#6B7280", fontSize: 14 },
+  loadingText: { color: colors.textMuted, fontSize: 14 },
   headerTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 17,
   },
-  brand: { color: "#16A34A", fontSize: 15, fontWeight: "700" },
-  greeting: { marginTop: 5, color: "#1F2937", fontSize: 23, fontWeight: "700" },
+  greeting: { marginTop: 5, color: colors.textDark, fontSize: 23, fontWeight: "700" },
   notificationButton: {
     width: 43,
     height: 43,
     borderRadius: 22,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  notificationIcon: { color: "#1F2937", fontSize: 22 },
+  notificationIcon: { color: colors.textDark, fontSize: 22 },
   locationButton: {
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
     borderRadius: 13,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
   },
-  locationPin: { color: "#16A34A", fontSize: 24, marginRight: 10 },
+  locationPin: { color: colors.primary, fontSize: 24, marginRight: 10 },
   locationCopy: { flex: 1 },
-  locationCaption: { color: "#6B7280", fontSize: 11 },
-  locationName: { color: "#1F2937", fontSize: 14, fontWeight: "600", marginTop: 2 },
-  changeLocation: { color: "#16A34A", fontSize: 12, fontWeight: "700" },
+  locationCaption: { color: colors.textMuted, fontSize: 11 },
+  locationName: { color: colors.textDark, fontSize: 14, fontWeight: "600", marginTop: 2 },
+  changeLocation: { color: colors.primary, fontSize: 12, fontWeight: "700" },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -500,13 +504,13 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingHorizontal: 14,
     borderRadius: 13,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
   },
-  searchIcon: { color: "#6B7280", fontSize: 23, marginRight: 10 },
-  searchInput: { flex: 1, color: "#1F2937", fontSize: 14, paddingVertical: 8 },
-  clearSearch: { color: "#6B7280", fontSize: 24, paddingLeft: 8 },
+  searchIcon: { color: colors.textMuted, fontSize: 23, marginRight: 10 },
+  searchInput: { flex: 1, color: colors.textDark, fontSize: 14, paddingVertical: 8 },
+  clearSearch: { color: colors.textMuted, fontSize: 24, paddingLeft: 8 },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -514,8 +518,8 @@ const styles = StyleSheet.create({
     marginTop: 25,
     marginBottom: 13,
   },
-  sectionTitle: { color: "#1F2937", fontSize: 17, fontWeight: "700" },
-  seeAll: { color: "#16A34A", fontSize: 13, fontWeight: "600" },
+  sectionTitle: { color: colors.textDark, fontSize: 17, fontWeight: "700" },
+  seeAll: { color: colors.primary, fontSize: 13, fontWeight: "600" },
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -524,19 +528,19 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 18,
     borderRadius: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
   },
-  emptyTitle: { color: "#1F2937", fontSize: 15, fontWeight: "700" },
+  emptyTitle: { color: colors.textDark, fontSize: 15, fontWeight: "700" },
   emptyDescription: {
-    color: "#6B7280",
+    color: colors.textMuted,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 5,
   },
   providerList: { paddingBottom: 2 },
-  curatedTag: { color: "#6B7280", fontSize: 11 },
+  curatedTag: { color: colors.textMuted, fontSize: 11 },
   popularList: { paddingBottom: 3 },
   popularCard: {
     width: 150,
@@ -544,31 +548,31 @@ const styles = StyleSheet.create({
     padding: 13,
     marginRight: 10,
     borderRadius: 14,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
   },
   popularIcon: { fontSize: 24, marginBottom: 8 },
-  popularName: { color: "#1F2937", fontSize: 13, fontWeight: "700" },
-  popularAction: { color: "#16A34A", fontSize: 11, marginTop: 8 },
+  popularName: { color: colors.textDark, fontSize: 13, fontWeight: "700" },
+  popularAction: { color: colors.primary, fontSize: 11, marginTop: 8 },
   errorBanner: {
     marginTop: 14,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: "#FEF2F2",
+    backgroundColor: colors.errorBackground,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  errorText: { color: "#DC2626", fontSize: 14, textAlign: "center" },
+  errorText: { color: colors.error, fontSize: 14, textAlign: "center" },
   retryButton: {
     marginTop: 12,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 10,
-    backgroundColor: "#16A34A",
+    backgroundColor: colors.primary,
   },
-  retryText: { color: "#16A34A", fontSize: 13, fontWeight: "700" },
+  retryText: { color: colors.primary, fontSize: 13, fontWeight: "700" },
   modalBackdrop: {
     flex: 1,
     justifyContent: "flex-end",
@@ -579,34 +583,34 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.white,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  modalTitle: { color: "#1F2937", fontSize: 20, fontWeight: "700" },
-  modalClose: { color: "#6B7280", fontSize: 28 },
-  modalHint: { color: "#6B7280", fontSize: 13, lineHeight: 19, marginVertical: 9 },
+  modalTitle: { color: colors.textDark, fontSize: 20, fontWeight: "700" },
+  modalClose: { color: colors.textMuted, fontSize: 28 },
+  modalHint: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginVertical: 9 },
   locationField: { marginTop: 11 },
-  inputLabel: { color: "#374151", fontSize: 13, fontWeight: "600", marginBottom: 6 },
+  inputLabel: { color: colors.textMedium, fontSize: 13, fontWeight: "600", marginBottom: 6 },
   locationInput: {
     height: 46,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: colors.border,
     borderRadius: 10,
-    color: "#1F2937",
+    color: colors.textDark,
     fontSize: 14,
   },
   saveLocationButton: {
     height: 50,
     marginTop: 19,
     borderRadius: 12,
-    backgroundColor: "#16A34A",
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  saveLocationText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  saveLocationText: { color: colors.white, fontSize: 15, fontWeight: "700" },
 });

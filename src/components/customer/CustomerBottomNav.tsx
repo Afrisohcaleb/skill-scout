@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../theme/AppTheme";
+import type { AppColors } from "../../theme/AppTheme";
 import { router } from "expo-router";
 import type { Href } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -22,6 +24,8 @@ interface CustomerBottomNavProps {
 }
 
 export function CustomerBottomNav({ active }: CustomerBottomNavProps) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   return (
     <View style={styles.container}>
       {TABS.map((tab) => {
@@ -47,17 +51,17 @@ export function CustomerBottomNav({ active }: CustomerBottomNavProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flexDirection: "row",
     paddingTop: 9,
     paddingBottom: 8,
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
-    backgroundColor: "#FFFFFF",
+    borderTopColor: colors.border,
+    backgroundColor: colors.white,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
-  icon: { color: "#9CA3AF", fontSize: 21, lineHeight: 24 },
-  label: { color: "#9CA3AF", fontSize: 10, fontWeight: "500" },
-  selected: { color: "#16A34A", fontWeight: "700" },
+  icon: { color: colors.textLight, fontSize: 21, lineHeight: 24 },
+  label: { color: colors.textLight, fontSize: 10, fontWeight: "500" },
+  selected: { color: colors.primary, fontWeight: "700" },
 });

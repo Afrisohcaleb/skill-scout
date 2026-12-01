@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../../src/theme/AppTheme";
+import type { AppColors } from "../../../src/theme/AppTheme";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -21,6 +23,8 @@ import { getApprovedProviderProfile } from "../../../src/services/customerDiscov
 import { supabase } from "../../../src/services/supabase";
 
 export default function CustomerProviderProfileScreen() {
+  const { colors, isDark } = useAppTheme();
+  const styles = createStyles(colors);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [provider, setProvider] = useState<ApprovedProviderProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,7 +90,7 @@ export default function CustomerProviderProfileScreen() {
   if (loading) {
     return (
       <View style={styles.stateScreen}>
-        <ActivityIndicator size="large" color="#16A34A" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.stateText}>Loading professional profile...</Text>
       </View>
     );
@@ -134,7 +138,7 @@ export default function CustomerProviderProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -295,8 +299,8 @@ export default function CustomerProviderProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F9FAFB" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
   stateScreen: {
@@ -304,39 +308,39 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: colors.background,
   },
-  stateText: { color: "#6B7280", fontSize: 14, lineHeight: 21, textAlign: "center" },
+  stateText: { color: colors.textMuted, fontSize: 14, lineHeight: 21, textAlign: "center" },
   errorContent: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28 },
-  errorTitle: { color: "#1F2937", fontSize: 20, fontWeight: "700", marginBottom: 8 },
-  backButton: { marginTop: 18, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 10, backgroundColor: "#16A34A" },
-  backButtonText: { color: "#FFFFFF", fontWeight: "700" },
+  errorTitle: { color: colors.textDark, fontSize: 20, fontWeight: "700", marginBottom: 8 },
+  backButton: { marginTop: 18, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 10, backgroundColor: colors.primary },
+  backButtonText: { color: colors.white, fontWeight: "700" },
   backLink: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: 12 },
-  backLinkText: { color: "#15803D", fontSize: 15, fontWeight: "700" },
+  backLinkText: { color: colors.primaryDark, fontSize: 15, fontWeight: "700" },
   hero: { alignItems: "center", paddingVertical: 20 },
-  avatar: { width: 108, height: 108, borderRadius: 54, backgroundColor: "#DCFCE7" },
-  avatarPlaceholder: { width: 108, height: 108, borderRadius: 54, backgroundColor: "#DCFCE7", alignItems: "center", justifyContent: "center" },
-  avatarInitial: { color: "#15803D", fontSize: 40, fontWeight: "700" },
-  name: { color: "#1F2937", fontSize: 23, fontWeight: "700", textAlign: "center", marginTop: 13 },
-  title: { color: "#6B7280", fontSize: 15, textAlign: "center", marginTop: 5 },
-  approvedBadge: { marginTop: 10, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 18, backgroundColor: "#DCFCE7" },
-  approvedText: { color: "#166534", fontSize: 12, fontWeight: "700" },
-  section: { padding: 16, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E7EB" },
-  sectionTitle: { color: "#1F2937", fontSize: 16, fontWeight: "700", marginBottom: 10 },
-  bodyText: { color: "#4B5563", fontSize: 14, lineHeight: 21, marginBottom: 5 },
-  mutedText: { color: "#6B7280", fontSize: 12, lineHeight: 18, marginTop: 5 },
-  detailRow: { flexDirection: "row", justifyContent: "space-between", paddingTop: 11, marginTop: 8, borderTopWidth: 1, borderTopColor: "#F3F4F6" },
-  detailLabel: { color: "#6B7280", fontSize: 13 },
-  detailValue: { maxWidth: "60%", color: "#1F2937", fontSize: 13, fontWeight: "600", textAlign: "right" },
+  avatar: { width: 108, height: 108, borderRadius: 54, backgroundColor: colors.primaryLight },
+  avatarPlaceholder: { width: 108, height: 108, borderRadius: 54, backgroundColor: colors.primaryLight, alignItems: "center", justifyContent: "center" },
+  avatarInitial: { color: colors.primaryDark, fontSize: 40, fontWeight: "700" },
+  name: { color: colors.textDark, fontSize: 23, fontWeight: "700", textAlign: "center", marginTop: 13 },
+  title: { color: colors.textMuted, fontSize: 15, textAlign: "center", marginTop: 5 },
+  approvedBadge: { marginTop: 10, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 18, backgroundColor: colors.primaryLight },
+  approvedText: { color: colors.primaryStrong, fontSize: 12, fontWeight: "700" },
+  section: { padding: 16, marginBottom: 12, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
+  sectionTitle: { color: colors.textDark, fontSize: 16, fontWeight: "700", marginBottom: 10 },
+  bodyText: { color: colors.textBody, fontSize: 14, lineHeight: 21, marginBottom: 5 },
+  mutedText: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  detailRow: { flexDirection: "row", justifyContent: "space-between", paddingTop: 11, marginTop: 8, borderTopWidth: 1, borderTopColor: colors.surfaceMuted },
+  detailLabel: { color: colors.textMuted, fontSize: 13 },
+  detailValue: { maxWidth: "60%", color: colors.textDark, fontSize: 13, fontWeight: "600", textAlign: "right" },
   chipContainer: { flexDirection: "row", flexWrap: "wrap" },
-  chip: { paddingHorizontal: 10, paddingVertical: 7, marginRight: 7, marginBottom: 7, borderRadius: 18, backgroundColor: "#F0FDF4" },
-  chipText: { color: "#166534", fontSize: 12, fontWeight: "600" },
+  chip: { paddingHorizontal: 10, paddingVertical: 7, marginRight: 7, marginBottom: 7, borderRadius: 18, backgroundColor: colors.primaryTint },
+  chipText: { color: colors.primaryStrong, fontSize: 12, fontWeight: "600" },
   portfolioGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   portfolioItem: { width: "48%", marginBottom: 11 },
-  portfolioImage: { width: "100%", aspectRatio: 1, borderRadius: 10, backgroundColor: "#F3F4F6" },
-  portfolioPlaceholder: { width: "100%", aspectRatio: 1, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#F3F4F6" },
-  portfolioDescription: { color: "#6B7280", fontSize: 12, lineHeight: 17, marginTop: 5 },
-  bookingBar: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: "#E5E7EB" },
-  bookButton: { height: 50, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: "#16A34A" },
-  bookButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  portfolioImage: { width: "100%", aspectRatio: 1, borderRadius: 10, backgroundColor: colors.surfaceMuted },
+  portfolioPlaceholder: { width: "100%", aspectRatio: 1, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: colors.surfaceMuted },
+  portfolioDescription: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 5 },
+  bookingBar: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  bookButton: { height: 50, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: colors.primary },
+  bookButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
 });

@@ -1,3 +1,5 @@
+import { useAppTheme } from "../../src/theme/AppTheme";
+import type { AppColors } from "../../src/theme/AppTheme";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -8,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
+import { BrandName } from "../../src/components/BrandName";
 import { initializeProviderApplication, providerErrorMessage } from "../../src/services/providerOnboarding";
 import type { ProviderApplication } from "../../src/services/providerOnboarding";
 import {
@@ -18,16 +21,6 @@ import {
 } from "../../src/services/accountRoles";
 import { supabase } from "../../src/services/supabase";
 
-const COLORS = {
-  primary: "#16A34A",
-  white: "#FFFFFF",
-  background: "#F9FAFB",
-  error: "#DC2626",
-  textDark: "#1F2937",
-  textMuted: "#6B7280",
-  border: "#E5E7EB",
-};
-
 const STATUS_COPY: Record<ProviderApplication["verification_status"], string> = {
   incomplete: "Your application is not complete yet.",
   pending: "Your application is waiting for administrator review.",
@@ -36,6 +29,8 @@ const STATUS_COPY: Record<ProviderApplication["verification_status"], string> = 
 };
 
 export default function ProviderApplicationStatusScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
   const [profile, setProfile] = useState<ProviderApplication | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -114,7 +109,7 @@ export default function ProviderApplicationStatusScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={COLORS.primary} size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );
   }
@@ -136,14 +131,14 @@ export default function ProviderApplicationStatusScreen() {
 
   const statusColor =
     profile.verification_status === "rejected"
-      ? COLORS.error
+      ? colors.error
       : profile.verification_status === "approved"
-        ? COLORS.primary
-        : COLORS.textDark;
+        ? colors.primary
+        : colors.textDark;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.brand}>Skill Scout</Text>
+      <BrandName size="large" style={styles.brandLogo} />
       <Text style={styles.title}>Provider profile</Text>
       <View style={styles.card}>
         <Text style={styles.statusLabel}>Verification status</Text>
@@ -248,76 +243,76 @@ export default function ProviderApplicationStatusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   center: {
     flex: 1,
     padding: 24,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   container: {
     flexGrow: 1,
     padding: 24,
     paddingTop: 60,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
-  brand: { color: COLORS.primary, fontSize: 18, fontWeight: "700", marginBottom: 28 },
-  title: { color: COLORS.textDark, fontSize: 27, fontWeight: "700", marginBottom: 20 },
+  brandLogo: { marginBottom: 28 },
+  title: { color: colors.textDark, fontSize: 27, fontWeight: "700", marginBottom: 20 },
   card: {
     padding: 20,
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 16,
     gap: 10,
   },
-  statusLabel: { color: COLORS.textMuted, fontSize: 13 },
+  statusLabel: { color: colors.textMuted, fontSize: 13 },
   status: { fontSize: 20, fontWeight: "800", letterSpacing: 0.4 },
-  body: { color: COLORS.textDark, fontSize: 15, lineHeight: 22 },
+  body: { color: colors.textDark, fontSize: 15, lineHeight: 22 },
   profileDetails: {
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
   },
   detailsTitle: {
-    color: COLORS.textDark,
+    color: colors.textDark,
     fontSize: 15,
     fontWeight: "700",
     marginBottom: 5,
   },
   detailRow: { paddingVertical: 8 },
-  detailLabel: { color: COLORS.textMuted, fontSize: 12, marginBottom: 3 },
-  detailValue: { color: COLORS.textDark, fontSize: 14, lineHeight: 20 },
+  detailLabel: { color: colors.textMuted, fontSize: 12, marginBottom: 3 },
+  detailValue: { color: colors.textDark, fontSize: 14, lineHeight: 20 },
   feedback: {
     padding: 14,
     marginTop: 8,
     borderRadius: 10,
-    backgroundColor: "#FEF2F2",
+    backgroundColor: colors.errorBackground,
     gap: 6,
   },
-  feedbackTitle: { color: COLORS.error, fontSize: 14, fontWeight: "700" },
-  date: { color: COLORS.textMuted, fontSize: 13, marginTop: 6 },
+  feedbackTitle: { color: colors.error, fontSize: 14, fontWeight: "700" },
+  date: { color: colors.textMuted, fontSize: 13, marginTop: 6 },
   actions: { gap: 12, marginTop: 24 },
   primaryButton: {
     minHeight: 52,
     borderRadius: 12,
-    backgroundColor: COLORS.primary,
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryButtonText: { color: COLORS.white, fontSize: 15, fontWeight: "700" },
+  primaryButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
   secondaryButton: {
     minHeight: 50,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 12,
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
-  secondaryButtonText: { color: COLORS.textDark, fontSize: 15, fontWeight: "600" },
+  secondaryButtonText: { color: colors.textDark, fontSize: 15, fontWeight: "600" },
 });
