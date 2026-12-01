@@ -212,7 +212,7 @@ export default function CustomerHomeScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+      <StatusBar barStyle="dark-content" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -235,12 +235,7 @@ export default function CustomerHomeScreen() {
           </View>
           <TouchableOpacity
             style={styles.notificationButton}
-            onPress={() =>
-              Alert.alert(
-                "Notifications",
-                "Notifications will be available in a future update."
-              )
-            }
+            onPress={() => router.push("/(customer)/notifications")}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
           >

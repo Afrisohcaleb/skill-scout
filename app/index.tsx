@@ -63,7 +63,7 @@ function FeatureItem({ emoji, text }: FeatureItemProps) {
 export default function Index() {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+      <StatusBar barStyle="dark-content" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}

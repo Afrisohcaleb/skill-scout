@@ -27,6 +27,26 @@ metadata is used only to preserve provider capability during migration; future
 authorization uses `user_roles`, not editable metadata. A customer can request
 provider capability from their profile without creating another Auth account.
 
+Apply `migrations/20261104010000_bookings_notifications.sql` after the
+multi-role migration. It creates booking records, status history, private job
+image attachments, and in-app notifications. It also creates the private
+`booking-attachments` Storage bucket with a 10 MB per-image limit and
+JPEG/PNG/WebP restrictions.
+
+Bookings can only be created through `create_booking`, which verifies customer
+capability and that the provider profile is approved. Status transitions use
+`transition_booking`, which checks the participant and current status in SQL.
+The RLS policies allow customers and the assigned provider to read a booking;
+only the customer can cancel a pending or accepted booking, and only the
+assigned provider can accept, reject, start, or complete it. Status history and
+notifications are database-backed. Booking times are interpreted as local
+Cameroon time (`Africa/Douala`) for future-time validation.
+
+No separate booking Edge Function or extra environment variable is required.
+Apply the booking migration in Supabase SQL Editor (or through the Supabase CLI)
+before using booking routes. Push notifications are not configured; use the
+in-app Notifications screen for booking updates.
+
 ## Create the first administrator
 
 Register the intended administrator through the ordinary app first, then use

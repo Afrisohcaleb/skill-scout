@@ -194,7 +194,7 @@ export default function CustomerExploreScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <Text style={styles.brand}>Skill Scout</Text>
         <Text style={styles.title}>Explore services</Text>

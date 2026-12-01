@@ -134,7 +134,7 @@ export default function CustomerProviderProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+      <StatusBar barStyle="dark-content" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -280,7 +280,7 @@ export default function CustomerProviderProfileScreen() {
           style={styles.bookButton}
           onPress={() =>
             router.push({
-              pathname: "/(customer)/bookings",
+              pathname: "/(customer)/booking/[providerId]",
               params: { providerId: provider.id },
             })
           }

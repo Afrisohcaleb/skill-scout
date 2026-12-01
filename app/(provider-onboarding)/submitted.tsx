@@ -213,6 +213,12 @@ export default function ProviderApplicationStatusScreen() {
       <View style={styles.actions}>
         <TouchableOpacity
           style={styles.primaryButton}
+          onPress={() => router.push("/(provider)/bookings")}
+        >
+          <Text style={styles.primaryButtonText}>Manage booking requests</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.primaryButton}
           onPress={() => router.push("/(provider-onboarding)")}
         >
           <Text style={styles.primaryButtonText}>

@@ -76,6 +76,57 @@ function isSuspended(user: UserRecord): boolean {
   return Boolean(user.banned_until && new Date(user.banned_until) > new Date());
 }
 
+async function getUserListErrorMessage(error: unknown): Promise<string> {
+  if (typeof error !== "object" || error === null) {
+    return "User accounts could not be loaded. Please try again.";
+  }
+
+  const details = error as {
+    context?: unknown;
+    message?: unknown;
+    name?: unknown;
+  };
+  const response =
+    typeof Response !== "undefined" && details.context instanceof Response
+      ? details.context
+      : null;
+
+  if (response?.status === 404) {
+    return "The admin-user-management Edge Function is not deployed to this Supabase project. Deploy it, then retry.";
+  }
+  if (response?.status === 401) {
+    return "Your admin session is no longer valid. Sign out and sign in again.";
+  }
+  if (response?.status === 403) {
+    return "Supabase did not recognize this account as an administrator. Confirm it is listed in provider_admins, then sign in again.";
+  }
+  if (
+    typeof details.name === "string" &&
+    details.name.toLowerCase().includes("fetch")
+  ) {
+    return "Could not reach the admin-user-management Edge Function. Check the project connection and confirm the function is deployed.";
+  }
+
+  if (response) {
+    try {
+      const body: unknown = await response.clone().json();
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error" in body &&
+        typeof body.error === "string"
+      ) {
+        return body.error;
+      }
+    } catch {
+      return `The admin user request failed (HTTP ${response.status}).`;
+    }
+    return `The admin user request failed (HTTP ${response.status}).`;
+  }
+
+  return "User accounts could not be loaded. Please try again.";
+}
+
 export default function AdminDashboardScreen() {
   const [section, setSection] = useState<AdminSection>("overview");
   const [overview, setOverview] = useState(EMPTY_OVERVIEW);
@@ -171,8 +222,8 @@ export default function AdminDashboardScreen() {
       setUsers((data?.users ?? []) as UserRecord[]);
       setUsersHaveMore(data?.hasMore === true);
       setUserPage(page);
-    } catch {
-      setRequestError("User accounts could not be loaded. Please try again.");
+    } catch (error) {
+      setRequestError(await getUserListErrorMessage(error));
     } finally {
       setUsersLoading(false);
     }
